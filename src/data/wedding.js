@@ -4,7 +4,7 @@ export const W={
   countdownTo:'2027-01-17T06:30:00+07:00',          // first programme item on the wedding day
   ics:{start:'20270116T233000Z',end:'20270117T043000Z'}, // calendar event, UTC
   venue:{lat:11.762222,lng:105.021972},            // 11°45'44.0"N 105°01'19.1"E
-  music:{youtubeId:'c3qqOHNl1D4'},                 // make sure you have the rights to this song
+  music:{mp3:'/music/wedding.mp3'},                 // local audio avoids YouTube embed restrictions
   qr:'/gift/khqr.png',                              // gift QR image (public/gift/)
   story:['ZF1_0536','ZF1_0603','ZF1_0316','ZF1_0238','ZF1_0175','brideImage'], // love-story strip photos (names in photos-src/)
 };

@@ -54,10 +54,21 @@ let opened=false;
 let yt=null,ytReady=false,want=false,musicOn=false;
 const VID=W.music.youtubeId;
 function setMus(on){musicOn=on;$('#mus').classList.toggle('off',!on)}
-window.onYouTubeIframeAPIReady=()=>{try{yt=new YT.Player('ytp',{width:200,height:200,videoId:VID,playerVars:{playsinline:1,controls:0,loop:1,playlist:VID,rel:0},events:{onReady:()=>{ytReady=true;if(want)musicStart()}}})}catch(e){}};
-try{const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>{};document.head.appendChild(sc)}catch(e){}
-function musicStart(){want=true;if(ytReady){try{yt.setVolume(70);yt.playVideo();setMus(true)}catch(e){}}}
-document.getElementById('mus').onclick=()=>{if(!ytReady)return;try{if(musicOn){yt.pauseVideo();setMus(false)}else{yt.playVideo();setMus(true)}}catch(e){}};
+const mp3=W.music.mp3 ? new Audio(W.music.mp3) : null;
+if(mp3){
+ mp3.loop=true;mp3.volume=.7;mp3.onplay=()=>setMus(true);mp3.onpause=()=>setMus(false);
+ mp3.onerror=()=>{setMus(false);console.error('Wedding music could not be loaded:',mp3.error)};
+}else{
+ window.onYouTubeIframeAPIReady=()=>{try{yt=new YT.Player('ytp',{width:200,height:200,videoId:VID,playerVars:{playsinline:1,controls:0,loop:1,playlist:VID,rel:0},events:{
+  onReady:()=>{ytReady=true;if(want)musicStart()},
+  onStateChange:e=>{setMus(e.data===1)},
+  onError:()=>{setMus(false);console.error('YouTube wedding music failed to play')}
+ }})}catch(e){console.error('YouTube player could not be initialized:',e)}};
+ try{const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>console.error('YouTube player API could not be loaded');document.head.appendChild(sc)}catch(e){console.error('YouTube player API could not be loaded:',e)}
+}
+function playMp3(){mp3.play().catch(e=>{setMus(false);console.error('Wedding music playback was blocked:',e)})}
+function musicStart(){want=true;if(mp3){playMp3();return}if(ytReady){try{yt.unMute();yt.setVolume(70);yt.playVideo();setTimeout(()=>{if(ytReady&&want&&yt.getPlayerState()!==1)yt.playVideo()},700)}catch(e){console.error('YouTube wedding music failed to start:',e)}}}
+document.getElementById('mus').onclick=()=>{if(mp3){if(!mp3.paused){mp3.pause()}else{playMp3()}return}if(!ytReady)return;try{if(musicOn){yt.pauseVideo();setMus(false)}else{yt.unMute();yt.setVolume(70);yt.playVideo()}}catch(e){console.error('YouTube wedding music toggle failed:',e)}};
 
 const $=s=>document.querySelector(s);
 function open(){if(opened)return;opened=true;musicStart();float.kill();$('.hint').style.display='none';gsap.to('#tap',{opacity:0,duration:.4});
